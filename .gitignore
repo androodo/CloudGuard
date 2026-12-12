@@ -1,0 +1,14 @@
+work/
+cdk.out/
+node_modules/
+web/dist/
+.env*
+*.exe
+*.test
+*.log
+playwright-report/
+test-results/
+*.db
+*.db-*
+*.zip
+coverage.out
