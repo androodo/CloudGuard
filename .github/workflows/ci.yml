@@ -16,7 +16,7 @@ jobs:
         ports:
           - 18743:8000
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
       - name: Scan checked-out files for secrets
