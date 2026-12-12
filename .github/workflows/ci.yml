@@ -1,0 +1,58 @@
+name: CloudGuard verification
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      CG_DDB_PORT: '18743'
+    services:
+      dynamodb:
+        image: amazon/dynamodb-local:3.3.1
+        ports:
+          - 18743:8000
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Scan checked-out files for secrets
+        run: |
+          curl -fsSL https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz -o "$RUNNER_TEMP/gitleaks.tar.gz"
+          echo "551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb  $RUNNER_TEMP/gitleaks.tar.gz" | sha256sum -c -
+          tar -xzf "$RUNNER_TEMP/gitleaks.tar.gz" -C "$RUNNER_TEMP" gitleaks
+          "$RUNNER_TEMP/gitleaks" dir --redact --no-banner .
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: backend/go.mod
+          cache-dependency-path: backend/go.sum
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - name: Dependencies
+        run: |
+          npm ci
+          npm audit --audit-level=high
+          go install golang.org/x/vuln/cmd/govulncheck@v1.11.0
+          (cd backend && govulncheck ./...)
+      - name: Go and local transactions
+        working-directory: backend
+        run: |
+          go vet ./...
+          go test -v -count=1 ./...
+          go test -race -count=1 ./...
+          go build -o ../work/cloudguard ./cmd/local
+          GOOS=linux GOARCH=arm64 CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o ../work/lambda/bootstrap ./cmd/lambda
+          go run ./cmd/pack
+          go run ./cmd/bench -rounds 2 -ddb 18743
+      - name: Dashboard, infrastructure and browser tests
+        run: |
+          npm run build
+          npm run synth
+          npm run infra
+          npx playwright install --with-deps chromium
+          npm run e2e

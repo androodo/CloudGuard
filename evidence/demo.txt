@@ -1,0 +1,29 @@
+{
+  "processed": 7,
+  "queue": {
+    "Deliveries": 9,
+    "Duplicates": 1,
+    "Retries": 2,
+    "DeadLetters": 1,
+    "LastFailure": "inventory"
+  },
+  "severity": {
+    "CRITICAL": 2,
+    "HIGH": 2,
+    "LOW": 1,
+    "MEDIUM": 1
+  },
+  "states": {
+    "OPEN": 6
+  },
+  "total": 6
+}
+
+Revision To           Actor     Message
+-------- --           -----     -------
+       1 OPEN         detector  Violation confirmed from inventory
+       2 UNDER_REVIEW Mina Park Plan prepared from current configuration
+       3 APPROVED     Mina Park Reviewer approved exact plan
+       4 REMEDIATING  workflow  Approval and snapshot revalidated
+       5 REMEDIATING  workflow  Applied synthetic correction
+       6 RESOLVED     workflow  Verified corrected configuration

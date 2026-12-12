@@ -1,0 +1,12 @@
+title = "CloudGuard"
+[extend]
+useDefault = true
+
+# CDK uses the same content-addressed ZIP object key for four Lambda functions.
+# Only the literal object name in the archived template is exempt.
+[[allowlists]]
+description = "Archived CDK bootstrap ZIP object name"
+condition = "AND"
+paths = ['''(^|/)evidence/CloudGuardSandbox\.template\.json$''']
+regexTarget = "line"
+regexes = ['''^\s*"S3Key": "5a6655c988a71745e1f13271bf889b9b375d7b930a23589a0660ef4e7722948f\.zip"\s*$''']

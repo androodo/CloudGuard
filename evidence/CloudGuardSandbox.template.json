@@ -1,0 +1,1794 @@
+{
+ "Resources": {
+  "State1C20CC9A": {
+   "Type": "AWS::DynamoDB::Table",
+   "Properties": {
+    "AttributeDefinitions": [
+     {
+      "AttributeName": "pk",
+      "AttributeType": "S"
+     },
+     {
+      "AttributeName": "sk",
+      "AttributeType": "S"
+     }
+    ],
+    "BillingMode": "PAY_PER_REQUEST",
+    "KeySchema": [
+     {
+      "AttributeName": "pk",
+      "KeyType": "HASH"
+     },
+     {
+      "AttributeName": "sk",
+      "KeyType": "RANGE"
+     }
+    ],
+    "PointInTimeRecoverySpecification": {
+     "PointInTimeRecoveryEnabled": true
+    },
+    "SSESpecification": {
+     "SSEEnabled": true
+    },
+    "StreamSpecification": {
+     "StreamViewType": "NEW_IMAGE"
+    }
+   },
+   "UpdateReplacePolicy": "Retain",
+   "DeletionPolicy": "Retain"
+  },
+  "Receipts59C0D3E0": {
+   "Type": "AWS::DynamoDB::Table",
+   "Properties": {
+    "AttributeDefinitions": [
+     {
+      "AttributeName": "pk",
+      "AttributeType": "S"
+     },
+     {
+      "AttributeName": "sk",
+      "AttributeType": "S"
+     }
+    ],
+    "BillingMode": "PAY_PER_REQUEST",
+    "KeySchema": [
+     {
+      "AttributeName": "pk",
+      "KeyType": "HASH"
+     },
+     {
+      "AttributeName": "sk",
+      "KeyType": "RANGE"
+     }
+    ],
+    "PointInTimeRecoverySpecification": {
+     "PointInTimeRecoveryEnabled": true
+    },
+    "SSESpecification": {
+     "SSEEnabled": true
+    }
+   },
+   "UpdateReplacePolicy": "Retain",
+   "DeletionPolicy": "Retain"
+  },
+  "Audit3D8ADE0A": {
+   "Type": "AWS::S3::Bucket",
+   "Properties": {
+    "BucketEncryption": {
+     "ServerSideEncryptionConfiguration": [
+      {
+       "ServerSideEncryptionByDefault": {
+        "SSEAlgorithm": "AES256"
+       }
+      }
+     ]
+    },
+    "LifecycleConfiguration": {
+     "Rules": [
+      {
+       "ExpirationInDays": 30,
+       "NoncurrentVersionExpiration": {
+        "NoncurrentDays": 7
+       },
+       "Status": "Enabled"
+      }
+     ]
+    },
+    "OwnershipControls": {
+     "Rules": [
+      {
+       "ObjectOwnership": "BucketOwnerEnforced"
+      }
+     ]
+    },
+    "PublicAccessBlockConfiguration": {
+     "BlockPublicAcls": true,
+     "BlockPublicPolicy": true,
+     "IgnorePublicAcls": true,
+     "RestrictPublicBuckets": true
+    },
+    "VersioningConfiguration": {
+     "Status": "Enabled"
+    }
+   },
+   "UpdateReplacePolicy": "Retain",
+   "DeletionPolicy": "Retain"
+  },
+  "AuditPolicy3AC4EDFE": {
+   "Type": "AWS::S3::BucketPolicy",
+   "Properties": {
+    "Bucket": {
+     "Ref": "Audit3D8ADE0A"
+    },
+    "PolicyDocument": {
+     "Statement": [
+      {
+       "Action": "s3:*",
+       "Condition": {
+        "Bool": {
+         "aws:SecureTransport": "false"
+        }
+       },
+       "Effect": "Deny",
+       "Principal": {
+        "AWS": "*"
+       },
+       "Resource": [
+        {
+         "Fn::GetAtt": [
+          "Audit3D8ADE0A",
+          "Arn"
+         ]
+        },
+        {
+         "Fn::Join": [
+          "",
+          [
+           {
+            "Fn::GetAtt": [
+             "Audit3D8ADE0A",
+             "Arn"
+            ]
+           },
+           "/*"
+          ]
+         ]
+        }
+       ]
+      }
+     ],
+     "Version": "2012-10-17"
+    }
+   }
+  },
+  "DeliveryFailuresD1F94B75": {
+   "Type": "AWS::SQS::Queue",
+   "Properties": {
+    "MessageRetentionPeriod": 1209600,
+    "SqsManagedSseEnabled": true
+   },
+   "UpdateReplacePolicy": "Delete",
+   "DeletionPolicy": "Delete"
+  },
+  "DeliveryFailuresPolicy2F12B317": {
+   "Type": "AWS::SQS::QueuePolicy",
+   "Properties": {
+    "PolicyDocument": {
+     "Statement": [
+      {
+       "Action": "sqs:*",
+       "Condition": {
+        "Bool": {
+         "aws:SecureTransport": "false"
+        }
+       },
+       "Effect": "Deny",
+       "Principal": {
+        "AWS": "*"
+       },
+       "Resource": {
+        "Fn::GetAtt": [
+         "DeliveryFailuresD1F94B75",
+         "Arn"
+        ]
+       }
+      },
+      {
+       "Action": "sqs:SendMessage",
+       "Condition": {
+        "ArnEquals": {
+         "aws:SourceArn": {
+          "Fn::GetAtt": [
+           "SandboxSignals36C65B95",
+           "Arn"
+          ]
+         }
+        }
+       },
+       "Effect": "Allow",
+       "Principal": {
+        "Service": "events.amazonaws.com"
+       },
+       "Resource": {
+        "Fn::GetAtt": [
+         "DeliveryFailuresD1F94B75",
+         "Arn"
+        ]
+       },
+       "Sid": "AllowEventRuleCloudGuardSandboxSandboxSignals5D96C7FA"
+      }
+     ],
+     "Version": "2012-10-17"
+    },
+    "Queues": [
+     {
+      "Ref": "DeliveryFailuresD1F94B75"
+     }
+    ]
+   }
+  },
+  "StreamFailuresE6D4F770": {
+   "Type": "AWS::SQS::Queue",
+   "Properties": {
+    "MessageRetentionPeriod": 1209600,
+    "SqsManagedSseEnabled": true
+   },
+   "UpdateReplacePolicy": "Delete",
+   "DeletionPolicy": "Delete"
+  },
+  "StreamFailuresPolicyC35B22B6": {
+   "Type": "AWS::SQS::QueuePolicy",
+   "Properties": {
+    "PolicyDocument": {
+     "Statement": [
+      {
+       "Action": "sqs:*",
+       "Condition": {
+        "Bool": {
+         "aws:SecureTransport": "false"
+        }
+       },
+       "Effect": "Deny",
+       "Principal": {
+        "AWS": "*"
+       },
+       "Resource": {
+        "Fn::GetAtt": [
+         "StreamFailuresE6D4F770",
+         "Arn"
+        ]
+       }
+      }
+     ],
+     "Version": "2012-10-17"
+    },
+    "Queues": [
+     {
+      "Ref": "StreamFailuresE6D4F770"
+     }
+    ]
+   }
+  },
+  "IngestQueue2280FF4E": {
+   "Type": "AWS::SQS::Queue",
+   "Properties": {
+    "MessageRetentionPeriod": 172800,
+    "RedrivePolicy": {
+     "deadLetterTargetArn": {
+      "Fn::GetAtt": [
+       "DeliveryFailuresD1F94B75",
+       "Arn"
+      ]
+     },
+     "maxReceiveCount": 5
+    },
+    "SqsManagedSseEnabled": true,
+    "VisibilityTimeout": 120
+   },
+   "UpdateReplacePolicy": "Delete",
+   "DeletionPolicy": "Delete"
+  },
+  "IngestQueuePolicy853373B8": {
+   "Type": "AWS::SQS::QueuePolicy",
+   "Properties": {
+    "PolicyDocument": {
+     "Statement": [
+      {
+       "Action": "sqs:*",
+       "Condition": {
+        "Bool": {
+         "aws:SecureTransport": "false"
+        }
+       },
+       "Effect": "Deny",
+       "Principal": {
+        "AWS": "*"
+       },
+       "Resource": {
+        "Fn::GetAtt": [
+         "IngestQueue2280FF4E",
+         "Arn"
+        ]
+       }
+      },
+      {
+       "Action": [
+        "sqs:SendMessage",
+        "sqs:GetQueueAttributes",
+        "sqs:GetQueueUrl"
+       ],
+       "Condition": {
+        "ArnEquals": {
+         "aws:SourceArn": {
+          "Fn::GetAtt": [
+           "SandboxSignals36C65B95",
+           "Arn"
+          ]
+         }
+        }
+       },
+       "Effect": "Allow",
+       "Principal": {
+        "Service": "events.amazonaws.com"
+       },
+       "Resource": {
+        "Fn::GetAtt": [
+         "IngestQueue2280FF4E",
+         "Arn"
+        ]
+       }
+      }
+     ],
+     "Version": "2012-10-17"
+    },
+    "Queues": [
+     {
+      "Ref": "IngestQueue2280FF4E"
+     }
+    ]
+   }
+  },
+  "SandboxSignals36C65B95": {
+   "Type": "AWS::Events::Rule",
+   "Properties": {
+    "EventPattern": {
+     "source": [
+      "cloudguard.synthetic"
+     ],
+     "detail-type": [
+      "Synthetic CloudTrail record"
+     ],
+     "account": [
+      {
+       "Ref": "AWS::AccountId"
+      }
+     ],
+     "detail": {
+      "recipientAccountId": [
+       "111111111111"
+      ]
+     }
+    },
+    "State": "ENABLED",
+    "Targets": [
+     {
+      "Arn": {
+       "Fn::GetAtt": [
+        "IngestQueue2280FF4E",
+        "Arn"
+       ]
+      },
+      "DeadLetterConfig": {
+       "Arn": {
+        "Fn::GetAtt": [
+         "DeliveryFailuresD1F94B75",
+         "Arn"
+        ]
+       }
+      },
+      "Id": "Target0",
+      "InputTransformer": {
+       "InputPathsMap": {
+        "detail-eventVersion": "$.detail.eventVersion",
+        "detail-eventID": "$.detail.eventID",
+        "detail-eventTime": "$.detail.eventTime",
+        "detail-eventName": "$.detail.eventName",
+        "detail-eventSource": "$.detail.eventSource",
+        "detail-awsRegion": "$.detail.awsRegion",
+        "detail-recipientAccountId": "$.detail.recipientAccountId",
+        "detail-userIdentity-type": "$.detail.userIdentity.type",
+        "detail-userIdentity-principalId": "$.detail.userIdentity.principalId",
+        "detail-resources-0--ARN": "$.detail.resources[0].ARN",
+        "detail-resources-0--accountId": "$.detail.resources[0].accountId"
+       },
+       "InputTemplate": "{\"eventVersion\":<detail-eventVersion>,\"eventID\":<detail-eventID>,\"eventTime\":<detail-eventTime>,\"eventName\":<detail-eventName>,\"eventSource\":<detail-eventSource>,\"awsRegion\":<detail-awsRegion>,\"recipientAccountId\":<detail-recipientAccountId>,\"userIdentity\":{\"type\":<detail-userIdentity-type>,\"principalId\":<detail-userIdentity-principalId>},\"resources\":[{\"ARN\":<detail-resources-0--ARN>,\"accountId\":<detail-resources-0--accountId>}]}"
+      },
+      "RetryPolicy": {
+       "MaximumEventAgeInSeconds": 3600,
+       "MaximumRetryAttempts": 3
+      }
+     }
+    ]
+   }
+  },
+  "WorkerRole8DD27D41": {
+   "Type": "AWS::IAM::Role",
+   "Properties": {
+    "AssumeRolePolicyDocument": {
+     "Statement": [
+      {
+       "Action": "sts:AssumeRole",
+       "Effect": "Allow",
+       "Principal": {
+        "Service": "lambda.amazonaws.com"
+       }
+      }
+     ],
+     "Version": "2012-10-17"
+    }
+   }
+  },
+  "WorkerRoleDefaultPolicy1750E153": {
+   "Type": "AWS::IAM::Policy",
+   "Properties": {
+    "PolicyDocument": {
+     "Statement": [
+      {
+       "Action": [
+        "logs:CreateLogStream",
+        "logs:PutLogEvents"
+       ],
+       "Effect": "Allow",
+       "Resource": {
+        "Fn::GetAtt": [
+         "WorkerLogsC1193B08",
+         "Arn"
+        ]
+       }
+      },
+      {
+       "Action": [
+        "dynamodb:GetItem",
+        "dynamodb:ConditionCheckItem",
+        "dynamodb:PutItem"
+       ],
+       "Condition": {
+        "ForAllValues:StringEquals": {
+         "dynamodb:LeadingKeys": [
+          "111111111111"
+         ]
+        }
+       },
+       "Effect": "Allow",
+       "Resource": {
+        "Fn::GetAtt": [
+         "State1C20CC9A",
+         "Arn"
+        ]
+       }
+      }
+     ],
+     "Version": "2012-10-17"
+    },
+    "PolicyName": "WorkerRoleDefaultPolicy1750E153",
+    "Roles": [
+     {
+      "Ref": "WorkerRole8DD27D41"
+     }
+    ]
+   }
+  },
+  "WorkerLogsC1193B08": {
+   "Type": "AWS::Logs::LogGroup",
+   "Properties": {
+    "RetentionInDays": 14
+   },
+   "UpdateReplacePolicy": "Delete",
+   "DeletionPolicy": "Delete"
+  },
+  "Worker11F36D0F": {
+   "Type": "AWS::Lambda::Function",
+   "Properties": {
+    "Architectures": [
+     "arm64"
+    ],
+    "Code": {
+     "S3Bucket": {
+      "Fn::Sub": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}"
+     },
+     "S3Key": "5a6655c988a71745e1f13271bf889b9b375d7b930a23589a0660ef4e7722948f.zip"
+    },
+    "Environment": {
+     "Variables": {
+      "HANDLER": "step",
+      "STATE": {
+       "Ref": "State1C20CC9A"
+      }
+     }
+    },
+    "Handler": "bootstrap",
+    "LoggingConfig": {
+     "LogGroup": {
+      "Ref": "WorkerLogsC1193B08"
+     }
+    },
+    "MemorySize": 256,
+    "ReservedConcurrentExecutions": 2,
+    "Role": {
+     "Fn::GetAtt": [
+      "WorkerRole8DD27D41",
+      "Arn"
+     ]
+    },
+    "Runtime": "provided.al2023",
+    "Timeout": 20
+   },
+   "DependsOn": [
+    "WorkerRoleDefaultPolicy1750E153",
+    "WorkerRole8DD27D41"
+   ]
+  },
+  "WorkerErrorsDD2E3D24": {
+   "Type": "AWS::CloudWatch::Alarm",
+   "Properties": {
+    "ComparisonOperator": "GreaterThanOrEqualToThreshold",
+    "Dimensions": [
+     {
+      "Name": "FunctionName",
+      "Value": {
+       "Ref": "Worker11F36D0F"
+      }
+     }
+    ],
+    "EvaluationPeriods": 1,
+    "MetricName": "Errors",
+    "Namespace": "AWS/Lambda",
+    "Period": 300,
+    "Statistic": "Sum",
+    "Threshold": 1,
+    "TreatMissingData": "notBreaching"
+   }
+  },
+  "ConsumerRoleACB9B9F3": {
+   "Type": "AWS::IAM::Role",
+   "Properties": {
+    "AssumeRolePolicyDocument": {
+     "Statement": [
+      {
+       "Action": "sts:AssumeRole",
+       "Effect": "Allow",
+       "Principal": {
+        "Service": "lambda.amazonaws.com"
+       }
+      }
+     ],
+     "Version": "2012-10-17"
+    }
+   }
+  },
+  "ConsumerRoleDefaultPolicy2C8B36A4": {
+   "Type": "AWS::IAM::Policy",
+   "Properties": {
+    "PolicyDocument": {
+     "Statement": [
+      {
+       "Action": [
+        "logs:CreateLogStream",
+        "logs:PutLogEvents"
+       ],
+       "Effect": "Allow",
+       "Resource": {
+        "Fn::GetAtt": [
+         "ConsumerLogsE1B78D1C",
+         "Arn"
+        ]
+       }
+      },
+      {
+       "Action": [
+        "sqs:ReceiveMessage",
+        "sqs:ChangeMessageVisibility",
+        "sqs:GetQueueUrl",
+        "sqs:DeleteMessage",
+        "sqs:GetQueueAttributes"
+       ],
+       "Effect": "Allow",
+       "Resource": {
+        "Fn::GetAtt": [
+         "IngestQueue2280FF4E",
+         "Arn"
+        ]
+       }
+      },
+      {
+       "Action": [
+        "dynamodb:GetItem",
+        "dynamodb:ConditionCheckItem",
+        "dynamodb:PutItem"
+       ],
+       "Condition": {
+        "ForAllValues:StringEquals": {
+         "dynamodb:LeadingKeys": [
+          "111111111111"
+         ]
+        }
+       },
+       "Effect": "Allow",
+       "Resource": {
+        "Fn::GetAtt": [
+         "State1C20CC9A",
+         "Arn"
+        ]
+       }
+      },
+      {
+       "Action": [
+        "dynamodb:GetItem",
+        "dynamodb:PutItem"
+       ],
+       "Condition": {
+        "ForAllValues:StringEquals": {
+         "dynamodb:LeadingKeys": [
+          "111111111111"
+         ]
+        }
+       },
+       "Effect": "Allow",
+       "Resource": {
+        "Fn::GetAtt": [
+         "Receipts59C0D3E0",
+         "Arn"
+        ]
+       }
+      }
+     ],
+     "Version": "2012-10-17"
+    },
+    "PolicyName": "ConsumerRoleDefaultPolicy2C8B36A4",
+    "Roles": [
+     {
+      "Ref": "ConsumerRoleACB9B9F3"
+     }
+    ]
+   }
+  },
+  "ConsumerLogsE1B78D1C": {
+   "Type": "AWS::Logs::LogGroup",
+   "Properties": {
+    "RetentionInDays": 14
+   },
+   "UpdateReplacePolicy": "Delete",
+   "DeletionPolicy": "Delete"
+  },
+  "Consumer8D6BE417": {
+   "Type": "AWS::Lambda::Function",
+   "Properties": {
+    "Architectures": [
+     "arm64"
+    ],
+    "Code": {
+     "S3Bucket": {
+      "Fn::Sub": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}"
+     },
+     "S3Key": "5a6655c988a71745e1f13271bf889b9b375d7b930a23589a0660ef4e7722948f.zip"
+    },
+    "Environment": {
+     "Variables": {
+      "HANDLER": "ingest",
+      "STATE": {
+       "Ref": "State1C20CC9A"
+      },
+      "EVENTS": {
+       "Ref": "Receipts59C0D3E0"
+      }
+     }
+    },
+    "Handler": "bootstrap",
+    "LoggingConfig": {
+     "LogGroup": {
+      "Ref": "ConsumerLogsE1B78D1C"
+     }
+    },
+    "MemorySize": 256,
+    "ReservedConcurrentExecutions": 2,
+    "Role": {
+     "Fn::GetAtt": [
+      "ConsumerRoleACB9B9F3",
+      "Arn"
+     ]
+    },
+    "Runtime": "provided.al2023",
+    "Timeout": 20
+   },
+   "DependsOn": [
+    "ConsumerRoleDefaultPolicy2C8B36A4",
+    "ConsumerRoleACB9B9F3"
+   ]
+  },
+  "ConsumerSqsEventSourceCloudGuardSandboxIngestQueue10981BE1E0A8EAF3": {
+   "Type": "AWS::Lambda::EventSourceMapping",
+   "Properties": {
+    "BatchSize": 5,
+    "EventSourceArn": {
+     "Fn::GetAtt": [
+      "IngestQueue2280FF4E",
+      "Arn"
+     ]
+    },
+    "FunctionName": {
+     "Ref": "Consumer8D6BE417"
+    },
+    "FunctionResponseTypes": [
+     "ReportBatchItemFailures"
+    ],
+    "ScalingConfig": {
+     "MaximumConcurrency": 2
+    }
+   }
+  },
+  "ConsumerErrors74353C1E": {
+   "Type": "AWS::CloudWatch::Alarm",
+   "Properties": {
+    "ComparisonOperator": "GreaterThanOrEqualToThreshold",
+    "Dimensions": [
+     {
+      "Name": "FunctionName",
+      "Value": {
+       "Ref": "Consumer8D6BE417"
+      }
+     }
+    ],
+    "EvaluationPeriods": 1,
+    "MetricName": "Errors",
+    "Namespace": "AWS/Lambda",
+    "Period": 300,
+    "Statistic": "Sum",
+    "Threshold": 1,
+    "TreatMissingData": "notBreaching"
+   }
+  },
+  "WorkflowLogs6DD5EEB0": {
+   "Type": "AWS::Logs::LogGroup",
+   "Properties": {
+    "RetentionInDays": 14
+   },
+   "UpdateReplacePolicy": "Delete",
+   "DeletionPolicy": "Delete"
+  },
+  "CorrectionRoleE98ABE77": {
+   "Type": "AWS::IAM::Role",
+   "Properties": {
+    "AssumeRolePolicyDocument": {
+     "Statement": [
+      {
+       "Action": "sts:AssumeRole",
+       "Condition": {
+        "ArnLike": {
+         "aws:SourceArn": {
+          "Fn::Join": [
+           "",
+           [
+            "arn:",
+            {
+             "Ref": "AWS::Partition"
+            },
+            ":states:",
+            {
+             "Ref": "AWS::Region"
+            },
+            ":",
+            {
+             "Ref": "AWS::AccountId"
+            },
+            ":stateMachine:*"
+           ]
+          ]
+         }
+        }
+       },
+       "Effect": "Allow",
+       "Principal": {
+        "Service": "states.amazonaws.com"
+       }
+      }
+     ],
+     "Version": "2012-10-17"
+    }
+   }
+  },
+  "CorrectionRoleDefaultPolicy5859FD88": {
+   "Type": "AWS::IAM::Policy",
+   "Properties": {
+    "PolicyDocument": {
+     "Statement": [
+      {
+       "Action": "lambda:InvokeFunction",
+       "Effect": "Allow",
+       "Resource": [
+        {
+         "Fn::GetAtt": [
+          "Worker11F36D0F",
+          "Arn"
+         ]
+        },
+        {
+         "Fn::Join": [
+          "",
+          [
+           {
+            "Fn::GetAtt": [
+             "Worker11F36D0F",
+             "Arn"
+            ]
+           },
+           ":*"
+          ]
+         ]
+        }
+       ]
+      },
+      {
+       "Action": [
+        "logs:CreateLogDelivery",
+        "logs:GetLogDelivery",
+        "logs:UpdateLogDelivery",
+        "logs:DeleteLogDelivery",
+        "logs:ListLogDeliveries",
+        "logs:PutResourcePolicy",
+        "logs:DescribeResourcePolicies",
+        "logs:DescribeLogGroups"
+       ],
+       "Effect": "Allow",
+       "Resource": "*"
+      }
+     ],
+     "Version": "2012-10-17"
+    },
+    "PolicyName": "CorrectionRoleDefaultPolicy5859FD88",
+    "Roles": [
+     {
+      "Ref": "CorrectionRoleE98ABE77"
+     }
+    ]
+   }
+  },
+  "Correction770A89A2": {
+   "Type": "AWS::StepFunctions::StateMachine",
+   "Properties": {
+    "DefinitionString": {
+     "Fn::Join": [
+      "",
+      [
+       "{\"StartAt\":\"Inspect approval, apply or verify\",\"States\":{\"Inspect approval, apply or verify\":{\"Next\":\"Next boundary\",\"Retry\":[{\"ErrorEquals\":[\"States.ALL\"],\"IntervalSeconds\":2,\"MaxAttempts\":2,\"BackoffRate\":2}],\"Catch\":[{\"ErrorEquals\":[\"States.ALL\"],\"ResultPath\":\"$.fault\",\"Next\":\"Record dependency failure\"}],\"Type\":\"Task\",\"ResultPath\":\"$.outcome\",\"Resource\":\"",
+       {
+        "Fn::GetAtt": [
+         "Worker11F36D0F",
+         "Arn"
+        ]
+       },
+       "\"},\"Next boundary\":{\"Type\":\"Choice\",\"Choices\":[{\"Variable\":\"$.outcome\",\"StringEquals\":\"wait\",\"Next\":\"Await human decision\"},{\"Variable\":\"$.outcome\",\"StringEquals\":\"advance\",\"Next\":\"Inspect approval, apply or verify\"},{\"Variable\":\"$.outcome\",\"StringEquals\":\"done\",\"Next\":\"Decision persisted\"}],\"Default\":\"Record dependency failure\"},\"Record dependency failure\":{\"Next\":\"Retry limit reached\",\"Retry\":[{\"ErrorEquals\":[\"States.ALL\"],\"IntervalSeconds\":2,\"MaxAttempts\":2,\"BackoffRate\":2}],\"Type\":\"Task\",\"ResultPath\":\"$.outcome\",\"Resource\":\"",
+       {
+        "Fn::GetAtt": [
+         "Worker11F36D0F",
+         "Arn"
+        ]
+       },
+       "\",\"Parameters\":{\"Account.$\":\"$.Account\",\"ID.$\":\"$.ID\",\"Digest.$\":\"$.Digest\",\"Fail\":true}},\"Retry limit reached\":{\"Type\":\"Fail\"},\"Await human decision\":{\"Type\":\"Wait\",\"Seconds\":20,\"Next\":\"Inspect approval, apply or verify\"},\"Decision persisted\":{\"Type\":\"Succeed\"}},\"TimeoutSeconds\":1500}"
+      ]
+     ]
+    },
+    "LoggingConfiguration": {
+     "Destinations": [
+      {
+       "CloudWatchLogsLogGroup": {
+        "LogGroupArn": {
+         "Fn::GetAtt": [
+          "WorkflowLogs6DD5EEB0",
+          "Arn"
+         ]
+        }
+       }
+      }
+     ],
+     "IncludeExecutionData": false,
+     "Level": "ERROR"
+    },
+    "RoleArn": {
+     "Fn::GetAtt": [
+      "CorrectionRoleE98ABE77",
+      "Arn"
+     ]
+    }
+   },
+   "DependsOn": [
+    "CorrectionRoleDefaultPolicy5859FD88",
+    "CorrectionRoleE98ABE77"
+   ],
+   "UpdateReplacePolicy": "Delete",
+   "DeletionPolicy": "Delete"
+  },
+  "DispatchRole05B8209D": {
+   "Type": "AWS::IAM::Role",
+   "Properties": {
+    "AssumeRolePolicyDocument": {
+     "Statement": [
+      {
+       "Action": "sts:AssumeRole",
+       "Effect": "Allow",
+       "Principal": {
+        "Service": "lambda.amazonaws.com"
+       }
+      }
+     ],
+     "Version": "2012-10-17"
+    }
+   }
+  },
+  "DispatchRoleDefaultPolicyDDFAA1D3": {
+   "Type": "AWS::IAM::Policy",
+   "Properties": {
+    "PolicyDocument": {
+     "Statement": [
+      {
+       "Action": [
+        "logs:CreateLogStream",
+        "logs:PutLogEvents"
+       ],
+       "Effect": "Allow",
+       "Resource": {
+        "Fn::GetAtt": [
+         "DispatchLogsD81576BD",
+         "Arn"
+        ]
+       }
+      },
+      {
+       "Action": "states:StartExecution",
+       "Effect": "Allow",
+       "Resource": {
+        "Ref": "Correction770A89A2"
+       }
+      },
+      {
+       "Action": "s3:PutObject",
+       "Effect": "Allow",
+       "Resource": {
+        "Fn::Join": [
+         "",
+         [
+          {
+           "Fn::GetAtt": [
+            "Audit3D8ADE0A",
+            "Arn"
+           ]
+          },
+          "/audit/111111111111/*"
+         ]
+        ]
+       }
+      },
+      {
+       "Action": [
+        "sqs:SendMessage",
+        "sqs:GetQueueAttributes",
+        "sqs:GetQueueUrl"
+       ],
+       "Effect": "Allow",
+       "Resource": {
+        "Fn::GetAtt": [
+         "StreamFailuresE6D4F770",
+         "Arn"
+        ]
+       }
+      },
+      {
+       "Action": "dynamodb:ListStreams",
+       "Effect": "Allow",
+       "Resource": "*"
+      },
+      {
+       "Action": [
+        "dynamodb:DescribeStream",
+        "dynamodb:GetRecords",
+        "dynamodb:GetShardIterator"
+       ],
+       "Effect": "Allow",
+       "Resource": {
+        "Fn::GetAtt": [
+         "State1C20CC9A",
+         "StreamArn"
+        ]
+       }
+      }
+     ],
+     "Version": "2012-10-17"
+    },
+    "PolicyName": "DispatchRoleDefaultPolicyDDFAA1D3",
+    "Roles": [
+     {
+      "Ref": "DispatchRole05B8209D"
+     }
+    ]
+   }
+  },
+  "DispatchLogsD81576BD": {
+   "Type": "AWS::Logs::LogGroup",
+   "Properties": {
+    "RetentionInDays": 14
+   },
+   "UpdateReplacePolicy": "Delete",
+   "DeletionPolicy": "Delete"
+  },
+  "DispatchDB0A2E2F": {
+   "Type": "AWS::Lambda::Function",
+   "Properties": {
+    "Architectures": [
+     "arm64"
+    ],
+    "Code": {
+     "S3Bucket": {
+      "Fn::Sub": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}"
+     },
+     "S3Key": "5a6655c988a71745e1f13271bf889b9b375d7b930a23589a0660ef4e7722948f.zip"
+    },
+    "Environment": {
+     "Variables": {
+      "HANDLER": "dispatch",
+      "MACHINE": {
+       "Ref": "Correction770A89A2"
+      },
+      "AUDIT": {
+       "Ref": "Audit3D8ADE0A"
+      }
+     }
+    },
+    "Handler": "bootstrap",
+    "LoggingConfig": {
+     "LogGroup": {
+      "Ref": "DispatchLogsD81576BD"
+     }
+    },
+    "MemorySize": 256,
+    "ReservedConcurrentExecutions": 2,
+    "Role": {
+     "Fn::GetAtt": [
+      "DispatchRole05B8209D",
+      "Arn"
+     ]
+    },
+    "Runtime": "provided.al2023",
+    "Timeout": 20
+   },
+   "DependsOn": [
+    "DispatchRoleDefaultPolicyDDFAA1D3",
+    "DispatchRole05B8209D"
+   ]
+  },
+  "DispatchDynamoDBEventSourceCloudGuardSandboxState153B2C31767EDBE3": {
+   "Type": "AWS::Lambda::EventSourceMapping",
+   "Properties": {
+    "BatchSize": 10,
+    "BisectBatchOnFunctionError": true,
+    "DestinationConfig": {
+     "OnFailure": {
+      "Destination": {
+       "Fn::GetAtt": [
+        "StreamFailuresE6D4F770",
+        "Arn"
+       ]
+      }
+     }
+    },
+    "EventSourceArn": {
+     "Fn::GetAtt": [
+      "State1C20CC9A",
+      "StreamArn"
+     ]
+    },
+    "FilterCriteria": {
+     "Filters": [
+      {
+       "Pattern": "{\"eventName\":[\"INSERT\"],\"dynamodb\":{\"Keys\":{\"sk\":{\"S\":[{\"prefix\":\"A#\"}]}}}}"
+      }
+     ]
+    },
+    "FunctionName": {
+     "Ref": "DispatchDB0A2E2F"
+    },
+    "MaximumRecordAgeInSeconds": 7200,
+    "MaximumRetryAttempts": 3,
+    "StartingPosition": "TRIM_HORIZON"
+   }
+  },
+  "DispatchErrorsA9A080B0": {
+   "Type": "AWS::CloudWatch::Alarm",
+   "Properties": {
+    "ComparisonOperator": "GreaterThanOrEqualToThreshold",
+    "Dimensions": [
+     {
+      "Name": "FunctionName",
+      "Value": {
+       "Ref": "DispatchDB0A2E2F"
+      }
+     }
+    ],
+    "EvaluationPeriods": 1,
+    "MetricName": "Errors",
+    "Namespace": "AWS/Lambda",
+    "Period": 300,
+    "Statistic": "Sum",
+    "Threshold": 1,
+    "TreatMissingData": "notBreaching"
+   }
+  },
+  "ApiRole1873F438": {
+   "Type": "AWS::IAM::Role",
+   "Properties": {
+    "AssumeRolePolicyDocument": {
+     "Statement": [
+      {
+       "Action": "sts:AssumeRole",
+       "Effect": "Allow",
+       "Principal": {
+        "Service": "lambda.amazonaws.com"
+       }
+      }
+     ],
+     "Version": "2012-10-17"
+    }
+   }
+  },
+  "ApiRoleDefaultPolicyCFEBAD31": {
+   "Type": "AWS::IAM::Policy",
+   "Properties": {
+    "PolicyDocument": {
+     "Statement": [
+      {
+       "Action": [
+        "logs:CreateLogStream",
+        "logs:PutLogEvents"
+       ],
+       "Effect": "Allow",
+       "Resource": {
+        "Fn::GetAtt": [
+         "ApiLogs3D05D88B",
+         "Arn"
+        ]
+       }
+      },
+      {
+       "Action": [
+        "dynamodb:GetItem",
+        "dynamodb:ConditionCheckItem",
+        "dynamodb:PutItem",
+        "dynamodb:Query"
+       ],
+       "Condition": {
+        "ForAllValues:StringEquals": {
+         "dynamodb:LeadingKeys": [
+          "111111111111"
+         ]
+        }
+       },
+       "Effect": "Allow",
+       "Resource": {
+        "Fn::GetAtt": [
+         "State1C20CC9A",
+         "Arn"
+        ]
+       }
+      },
+      {
+       "Action": "dynamodb:Query",
+       "Condition": {
+        "ForAllValues:StringEquals": {
+         "dynamodb:LeadingKeys": [
+          "111111111111"
+         ]
+        }
+       },
+       "Effect": "Allow",
+       "Resource": {
+        "Fn::GetAtt": [
+         "Receipts59C0D3E0",
+         "Arn"
+        ]
+       }
+      }
+     ],
+     "Version": "2012-10-17"
+    },
+    "PolicyName": "ApiRoleDefaultPolicyCFEBAD31",
+    "Roles": [
+     {
+      "Ref": "ApiRole1873F438"
+     }
+    ]
+   }
+  },
+  "ApiLogs3D05D88B": {
+   "Type": "AWS::Logs::LogGroup",
+   "Properties": {
+    "RetentionInDays": 14
+   },
+   "UpdateReplacePolicy": "Delete",
+   "DeletionPolicy": "Delete"
+  },
+  "ApiF70053CD": {
+   "Type": "AWS::Lambda::Function",
+   "Properties": {
+    "Architectures": [
+     "arm64"
+    ],
+    "Code": {
+     "S3Bucket": {
+      "Fn::Sub": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}"
+     },
+     "S3Key": "5a6655c988a71745e1f13271bf889b9b375d7b930a23589a0660ef4e7722948f.zip"
+    },
+    "Environment": {
+     "Variables": {
+      "HANDLER": "api",
+      "STATE": {
+       "Ref": "State1C20CC9A"
+      },
+      "EVENTS": {
+       "Ref": "Receipts59C0D3E0"
+      },
+      "REVIEWER_PREFIX": {
+       "Fn::Join": [
+        "",
+        [
+         "arn:",
+         {
+          "Ref": "AWS::Partition"
+         },
+         ":sts::",
+         {
+          "Ref": "AWS::AccountId"
+         },
+         ":assumed-role/",
+         {
+          "Ref": "ReviewerRole"
+         },
+         "/"
+        ]
+       ]
+      },
+      "VIEWER_PREFIX": {
+       "Fn::Join": [
+        "",
+        [
+         "arn:",
+         {
+          "Ref": "AWS::Partition"
+         },
+         ":sts::",
+         {
+          "Ref": "AWS::AccountId"
+         },
+         ":assumed-role/",
+         {
+          "Ref": "ViewerRole"
+         },
+         "/"
+        ]
+       ]
+      }
+     }
+    },
+    "Handler": "bootstrap",
+    "LoggingConfig": {
+     "LogGroup": {
+      "Ref": "ApiLogs3D05D88B"
+     }
+    },
+    "MemorySize": 256,
+    "ReservedConcurrentExecutions": 2,
+    "Role": {
+     "Fn::GetAtt": [
+      "ApiRole1873F438",
+      "Arn"
+     ]
+    },
+    "Runtime": "provided.al2023",
+    "Timeout": 20
+   },
+   "DependsOn": [
+    "ApiRoleDefaultPolicyCFEBAD31",
+    "ApiRole1873F438"
+   ]
+  },
+  "ApiErrors8A265993": {
+   "Type": "AWS::CloudWatch::Alarm",
+   "Properties": {
+    "ComparisonOperator": "GreaterThanOrEqualToThreshold",
+    "Dimensions": [
+     {
+      "Name": "FunctionName",
+      "Value": {
+       "Ref": "ApiF70053CD"
+      }
+     }
+    ],
+    "EvaluationPeriods": 1,
+    "MetricName": "Errors",
+    "Namespace": "AWS/Lambda",
+    "Period": 300,
+    "Statistic": "Sum",
+    "Threshold": 1,
+    "TreatMissingData": "notBreaching"
+   }
+  },
+  "PrivateAPI9413BB62": {
+   "Type": "AWS::ApiGateway::RestApi",
+   "Properties": {
+    "EndpointConfiguration": {
+     "Types": [
+      "PRIVATE"
+     ]
+    },
+    "Name": "PrivateAPI",
+    "Policy": {
+     "Statement": [
+      {
+       "Action": "execute-api:Invoke",
+       "Condition": {
+        "StringEquals": {
+         "aws:SourceVpce": {
+          "Ref": "ExecuteApiEndpointId"
+         }
+        }
+       },
+       "Effect": "Allow",
+       "Principal": {
+        "AWS": [
+         {
+          "Fn::Join": [
+           "",
+           [
+            "arn:",
+            {
+             "Ref": "AWS::Partition"
+            },
+            ":iam::",
+            {
+             "Ref": "AWS::AccountId"
+            },
+            ":role/",
+            {
+             "Ref": "ReviewerRole"
+            }
+           ]
+          ]
+         },
+         {
+          "Fn::Join": [
+           "",
+           [
+            "arn:",
+            {
+             "Ref": "AWS::Partition"
+            },
+            ":iam::",
+            {
+             "Ref": "AWS::AccountId"
+            },
+            ":role/",
+            {
+             "Ref": "ViewerRole"
+            }
+           ]
+          ]
+         }
+        ]
+       },
+       "Resource": "execute-api:/*"
+      }
+     ],
+     "Version": "2012-10-17"
+    }
+   }
+  },
+  "PrivateAPIDeployment77CB1A5F61234b7c797cb79052af3563b9aaf071": {
+   "Type": "AWS::ApiGateway::Deployment",
+   "Properties": {
+    "Description": "Automatically created by the RestApi construct",
+    "RestApiId": {
+     "Ref": "PrivateAPI9413BB62"
+    }
+   },
+   "DependsOn": [
+    "PrivateAPIapiproxyGETA6A354AF",
+    "PrivateAPIapiproxyPOSTAEC40C47",
+    "PrivateAPIapiproxy744B0D15",
+    "PrivateAPIapiAD835123"
+   ],
+   "Metadata": {
+    "aws:cdk:do-not-refactor": true
+   }
+  },
+  "PrivateAPIDeploymentStagesandbox4BDA401A": {
+   "Type": "AWS::ApiGateway::Stage",
+   "Properties": {
+    "DeploymentId": {
+     "Ref": "PrivateAPIDeployment77CB1A5F61234b7c797cb79052af3563b9aaf071"
+    },
+    "MethodSettings": [
+     {
+      "DataTraceEnabled": false,
+      "HttpMethod": "*",
+      "ResourcePath": "/*",
+      "ThrottlingBurstLimit": 10,
+      "ThrottlingRateLimit": 5
+     }
+    ],
+    "RestApiId": {
+     "Ref": "PrivateAPI9413BB62"
+    },
+    "StageName": "sandbox"
+   }
+  },
+  "PrivateAPIapiAD835123": {
+   "Type": "AWS::ApiGateway::Resource",
+   "Properties": {
+    "ParentId": {
+     "Fn::GetAtt": [
+      "PrivateAPI9413BB62",
+      "RootResourceId"
+     ]
+    },
+    "PathPart": "api",
+    "RestApiId": {
+     "Ref": "PrivateAPI9413BB62"
+    }
+   }
+  },
+  "PrivateAPIapiproxy744B0D15": {
+   "Type": "AWS::ApiGateway::Resource",
+   "Properties": {
+    "ParentId": {
+     "Ref": "PrivateAPIapiAD835123"
+    },
+    "PathPart": "{proxy+}",
+    "RestApiId": {
+     "Ref": "PrivateAPI9413BB62"
+    }
+   }
+  },
+  "PrivateAPIapiproxyGETApiPermissionCloudGuardSandboxPrivateAPIAA7AB92DGETapiproxy937AAF31": {
+   "Type": "AWS::Lambda::Permission",
+   "Properties": {
+    "Action": "lambda:InvokeFunction",
+    "FunctionName": {
+     "Fn::GetAtt": [
+      "ApiF70053CD",
+      "Arn"
+     ]
+    },
+    "Principal": "apigateway.amazonaws.com",
+    "SourceArn": {
+     "Fn::Join": [
+      "",
+      [
+       "arn:",
+       {
+        "Ref": "AWS::Partition"
+       },
+       ":execute-api:",
+       {
+        "Ref": "AWS::Region"
+       },
+       ":",
+       {
+        "Ref": "AWS::AccountId"
+       },
+       ":",
+       {
+        "Ref": "PrivateAPI9413BB62"
+       },
+       "/",
+       {
+        "Ref": "PrivateAPIDeploymentStagesandbox4BDA401A"
+       },
+       "/GET/api/*"
+      ]
+     ]
+    }
+   }
+  },
+  "PrivateAPIapiproxyGETA6A354AF": {
+   "Type": "AWS::ApiGateway::Method",
+   "Properties": {
+    "AuthorizationType": "AWS_IAM",
+    "HttpMethod": "GET",
+    "Integration": {
+     "IntegrationHttpMethod": "POST",
+     "Type": "AWS_PROXY",
+     "Uri": {
+      "Fn::Join": [
+       "",
+       [
+        "arn:",
+        {
+         "Ref": "AWS::Partition"
+        },
+        ":apigateway:",
+        {
+         "Ref": "AWS::Region"
+        },
+        ":lambda:path/2015-03-31/functions/",
+        {
+         "Fn::GetAtt": [
+          "ApiF70053CD",
+          "Arn"
+         ]
+        },
+        "/invocations"
+       ]
+      ]
+     }
+    },
+    "ResourceId": {
+     "Ref": "PrivateAPIapiproxy744B0D15"
+    },
+    "RestApiId": {
+     "Ref": "PrivateAPI9413BB62"
+    }
+   }
+  },
+  "PrivateAPIapiproxyPOSTApiPermissionCloudGuardSandboxPrivateAPIAA7AB92DPOSTapiproxy79B8AD57": {
+   "Type": "AWS::Lambda::Permission",
+   "Properties": {
+    "Action": "lambda:InvokeFunction",
+    "FunctionName": {
+     "Fn::GetAtt": [
+      "ApiF70053CD",
+      "Arn"
+     ]
+    },
+    "Principal": "apigateway.amazonaws.com",
+    "SourceArn": {
+     "Fn::Join": [
+      "",
+      [
+       "arn:",
+       {
+        "Ref": "AWS::Partition"
+       },
+       ":execute-api:",
+       {
+        "Ref": "AWS::Region"
+       },
+       ":",
+       {
+        "Ref": "AWS::AccountId"
+       },
+       ":",
+       {
+        "Ref": "PrivateAPI9413BB62"
+       },
+       "/",
+       {
+        "Ref": "PrivateAPIDeploymentStagesandbox4BDA401A"
+       },
+       "/POST/api/*"
+      ]
+     ]
+    }
+   }
+  },
+  "PrivateAPIapiproxyPOSTAEC40C47": {
+   "Type": "AWS::ApiGateway::Method",
+   "Properties": {
+    "AuthorizationType": "AWS_IAM",
+    "HttpMethod": "POST",
+    "Integration": {
+     "IntegrationHttpMethod": "POST",
+     "Type": "AWS_PROXY",
+     "Uri": {
+      "Fn::Join": [
+       "",
+       [
+        "arn:",
+        {
+         "Ref": "AWS::Partition"
+        },
+        ":apigateway:",
+        {
+         "Ref": "AWS::Region"
+        },
+        ":lambda:path/2015-03-31/functions/",
+        {
+         "Fn::GetAtt": [
+          "ApiF70053CD",
+          "Arn"
+         ]
+        },
+        "/invocations"
+       ]
+      ]
+     }
+    },
+    "ResourceId": {
+     "Ref": "PrivateAPIapiproxy744B0D15"
+    },
+    "RestApiId": {
+     "Ref": "PrivateAPI9413BB62"
+    }
+   }
+  },
+  "DeliveryAlarm3455D1FA": {
+   "Type": "AWS::CloudWatch::Alarm",
+   "Properties": {
+    "ComparisonOperator": "GreaterThanOrEqualToThreshold",
+    "Dimensions": [
+     {
+      "Name": "QueueName",
+      "Value": {
+       "Fn::GetAtt": [
+        "DeliveryFailuresD1F94B75",
+        "QueueName"
+       ]
+      }
+     }
+    ],
+    "EvaluationPeriods": 1,
+    "MetricName": "ApproximateNumberOfMessagesVisible",
+    "Namespace": "AWS/SQS",
+    "Period": 300,
+    "Statistic": "Maximum",
+    "Threshold": 1,
+    "TreatMissingData": "notBreaching"
+   }
+  },
+  "ExportAlarm84660287": {
+   "Type": "AWS::CloudWatch::Alarm",
+   "Properties": {
+    "ComparisonOperator": "GreaterThanOrEqualToThreshold",
+    "Dimensions": [
+     {
+      "Name": "QueueName",
+      "Value": {
+       "Fn::GetAtt": [
+        "StreamFailuresE6D4F770",
+        "QueueName"
+       ]
+      }
+     }
+    ],
+    "EvaluationPeriods": 1,
+    "MetricName": "ApproximateNumberOfMessagesVisible",
+    "Namespace": "AWS/SQS",
+    "Period": 300,
+    "Statistic": "Maximum",
+    "Threshold": 1,
+    "TreatMissingData": "notBreaching"
+   }
+  },
+  "WorkflowAlarm71534A96": {
+   "Type": "AWS::CloudWatch::Alarm",
+   "Properties": {
+    "ComparisonOperator": "GreaterThanOrEqualToThreshold",
+    "Dimensions": [
+     {
+      "Name": "StateMachineArn",
+      "Value": {
+       "Ref": "Correction770A89A2"
+      }
+     }
+    ],
+    "EvaluationPeriods": 1,
+    "MetricName": "ExecutionsFailed",
+    "Namespace": "AWS/States",
+    "Period": 300,
+    "Statistic": "Sum",
+    "Threshold": 1,
+    "TreatMissingData": "notBreaching"
+   }
+  },
+  "TimeoutAlarm4022815E": {
+   "Type": "AWS::CloudWatch::Alarm",
+   "Properties": {
+    "ComparisonOperator": "GreaterThanOrEqualToThreshold",
+    "Dimensions": [
+     {
+      "Name": "StateMachineArn",
+      "Value": {
+       "Ref": "Correction770A89A2"
+      }
+     }
+    ],
+    "EvaluationPeriods": 1,
+    "MetricName": "ExecutionsTimedOut",
+    "Namespace": "AWS/States",
+    "Period": 300,
+    "Statistic": "Sum",
+    "Threshold": 1,
+    "TreatMissingData": "notBreaching"
+   }
+  }
+ },
+ "Parameters": {
+  "ExecuteApiEndpointId": {
+   "Type": "String",
+   "AllowedPattern": "vpce-[0-9a-f]{8,17}",
+   "Description": "Existing private execute-api VPC endpoint"
+  },
+  "ReviewerRole": {
+   "Type": "String",
+   "AllowedPattern": "[A-Za-z0-9_+=,.@-]{1,64}",
+   "Description": "Existing same-account role name without path"
+  },
+  "ViewerRole": {
+   "Type": "String",
+   "AllowedPattern": "[A-Za-z0-9_+=,.@-]{1,64}",
+   "Description": "Existing same-account role name without path"
+  },
+  "BootstrapVersion": {
+   "Type": "AWS::SSM::Parameter::Value<String>",
+   "Default": "/cdk-bootstrap/hnb659fds/version",
+   "Description": "Version of the CDK Bootstrap resources in this environment, automatically retrieved from SSM Parameter Store. [cdk:skip]"
+  }
+ },
+ "Outputs": {
+  "PrivateAPIEndpointC10CA503": {
+   "Value": {
+    "Fn::Join": [
+     "",
+     [
+      "https://",
+      {
+       "Ref": "PrivateAPI9413BB62"
+      },
+      ".execute-api.",
+      {
+       "Ref": "AWS::Region"
+      },
+      ".",
+      {
+       "Ref": "AWS::URLSuffix"
+      },
+      "/",
+      {
+       "Ref": "PrivateAPIDeploymentStagesandbox4BDA401A"
+      },
+      "/"
+     ]
+    ]
+   }
+  },
+  "AuditBucket": {
+   "Value": {
+    "Ref": "Audit3D8ADE0A"
+   }
+  }
+ },
+ "Rules": {
+  "CheckBootstrapVersion": {
+   "Assertions": [
+    {
+     "Assert": {
+      "Fn::Not": [
+       {
+        "Fn::Contains": [
+         [
+          "1",
+          "2",
+          "3",
+          "4",
+          "5"
+         ],
+         {
+          "Ref": "BootstrapVersion"
+         }
+        ]
+       }
+      ]
+     },
+     "AssertDescription": "CDK bootstrap stack version 6 required. Please run 'cdk bootstrap' with a recent version of the CDK CLI."
+    }
+   ]
+  }
+ }
+}
