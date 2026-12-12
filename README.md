@@ -1,8 +1,16 @@
 # CloudGuard
 
+[**Launch interactive demo**](https://androodo.github.io/CloudGuard/) · [Watch the 32-second walkthrough](https://raw.githubusercontent.com/androodo/CloudGuard/main/docs/CloudGuard-demo.mp4) · [CI results](https://github.com/androodo/CloudGuard/actions/workflows/ci.yml)
+
+Choose **Open S3 finding → Review plan → Approve correction**. Watch the current check turn to **pass**, then open **Event processing** to see duplicate and failure handling. Use **Reset demo** to start over.
+
+GitHub Pages serves static files. The Go policy engine, API and workflow run via WebAssembly in an isolated browser tab using an in-memory store. Reloading discards changes. No sign-in or AWS account is needed. The local DynamoDB mode below exercises database transactions.
+
+To reproduce the hosted build after setup, run `node scripts/site.cjs` and `node scripts/test-site.cjs`. Pass the public URL as the test script's first argument to verify a deployment.
+
 CloudGuard turns a synthetic CloudTrail signal into a reviewed, verified correction. A Go worker inspects current resource state, a reviewer approves a specific plan in a React console, and a second read confirms the result. A DynamoDB transaction prevents duplicate events or competing workers from applying the same correction twice.
 
-**All resources and identities in the demo are synthetic.** Local development uses loopback addresses, a bounded queue and either DynamoDB Local or Go memory. The optional AWS stack also manipulates only synthetic records. It has been synthesized and tested offline. No deployment is part of setup or CI.
+**All resources and identities in the demo are synthetic.** Local development uses loopback addresses, a bounded queue and either DynamoDB Local or Go memory. The optional AWS stack also manipulates only synthetic records. It has been synthesized and tested offline. Only the browser demo deploys from main.
 
 ![CloudGuard security overview](evidence/overview.png)
 

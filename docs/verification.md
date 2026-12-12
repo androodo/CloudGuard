@@ -42,6 +42,6 @@ Use a clean checkout for directory scanning. The recorded local Git check used `
 
 ## Boundaries
 
-The queue and failure injector are local simulations. The SQS and IAM adapter tests use SDK-shaped events. No live EventBridge, SQS, API Gateway, Lambda, S3, IAM or Step Functions behavior was tested. The CDK design was not deployed. The GitHub Actions workflow was authored but has not run on GitHub. All resource changes are synthetic. There is no real remediation adapter or LLM integration. See [the threat model](security.md) for limitations and [the runbook](sandbox.md) for a separately approved sandbox.
+The queue and failure injector are local simulations. The SQS and IAM adapter tests use SDK-shaped events. No live EventBridge, SQS, API Gateway, Lambda, S3, IAM or Step Functions behavior was tested. The CDK design was not deployed. [GitHub Actions](https://github.com/androodo/CloudGuard/actions) now runs verification and publishes the standalone browser demo. All resource changes are synthetic. There is no real remediation adapter or LLM integration. See [the threat model](security.md) for limitations and [the runbook](sandbox.md) for a separately approved sandbox.
 
 The first full secret scan flagged four S3Key values in the archived template. Each matched the same generated CDK Lambda asset name. The checked-in Gitleaks configuration requires both that template path and the exact ZIP object-name line. All other lines use the default rules.
