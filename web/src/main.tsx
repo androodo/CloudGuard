@@ -148,11 +148,22 @@ function Select({
     </label>
   );
 }
+import { hosted, start } from "./browser";
 async function request<T>(
   key: string,
   path: string,
   body?: object,
 ): Promise<T> {
+  if (hosted) {
+    const response = window.cloudGuard(
+      key,
+      path,
+      body ? JSON.stringify(body) : "",
+    );
+    const data = JSON.parse(response.body);
+    if (response.status >= 400) throw Error(data.error);
+    return data;
+  }
   const result = await fetch("/api/" + path, {
     method: body ? "POST" : "GET",
     headers: {
@@ -373,7 +384,8 @@ function App() {
           <div>
             <div className="eyebrow">
               <i />
-              Local execution <span>/</span> Synthetic data
+              {hosted ? "Browser demo" : "Local execution"} <span>/</span>{" "}
+              Synthetic data
             </div>
             <h1>{page === "Overview" ? "Security overview" : page}</h1>
           </div>
@@ -404,6 +416,35 @@ function App() {
             </button>
           </div>
         </div>
+        {hosted && page === "Overview" && (
+          <section
+            className="panel toolbar"
+            style={{ marginBottom: 20, flexWrap: "wrap" }}
+          >
+            <div>
+              <b>Try a security review</b>
+              <p style={{ margin: 0 }}>
+                Review the S3 plan, approve the correction and watch the audit
+                history update.
+              </p>
+            </div>
+            <div className="tools">
+              <button
+                className="primary"
+                onClick={async () => {
+                  const list = await request<{ items: Finding[] }>(
+                    key,
+                    "findings?resource=stream-archive",
+                  );
+                  if (list.items.length) setSelected(list.items[0].ID);
+                }}
+              >
+                Open S3 finding
+              </button>
+              <button onClick={() => location.reload()}>Reset demo</button>
+            </div>
+          </section>
+        )}
         {error && <p role="alert">{error}. Retrying…</p>}
         {!metrics && !error && <p>Loading account…</p>}
         {metrics && page === "Overview" && (
@@ -683,4 +724,13 @@ function App() {
     </>
   );
 }
-createRoot(document.getElementById("root")!).render(<App />);
+const root = document.getElementById("root")!;
+if (hosted)
+  root.innerHTML =
+    '<main class="wrap"><h1>CloudGuard</h1><p>Loading the Go security engine in your browser…</p></main>';
+start()
+  .then(() => createRoot(root).render(<App />))
+  .catch(() => {
+    root.textContent =
+      "CloudGuard could not load. Refresh to retry with WebAssembly enabled.";
+  });
