@@ -1,0 +1,10 @@
+name: cloudguard-local
+services:
+  dynamodb:
+    image: amazon/dynamodb-local:3.3.1
+    command: ["-jar", "DynamoDBLocal.jar", "-inMemory", "-sharedDb", "-disableTelemetry", "-cors", "http://127.0.0.1:8787"]
+    ports: ["127.0.0.1:18743:8000"]
+    mem_limit: 512m
+    cpus: 1.5
+    restart: "no"
+    security_opt: ["no-new-privileges:true"]
