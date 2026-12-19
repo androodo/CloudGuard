@@ -4,13 +4,13 @@ go 1.27.5
 
 require (
 	github.com/aws/aws-lambda-go v1.55.1
-	github.com/aws/aws-sdk-go-v2 v1.49.1
+	github.com/aws/aws-sdk-go-v2 v1.51.0
 	github.com/aws/aws-sdk-go-v2/config v1.33.30
 	github.com/aws/aws-sdk-go-v2/credentials v1.21.11
 	github.com/aws/aws-sdk-go-v2/service/dynamodb v1.75.1
 	github.com/aws/aws-sdk-go-v2/service/s3 v1.118.1
 	github.com/aws/aws-sdk-go-v2/service/sfn v1.54.1
-	github.com/aws/smithy-go v1.29.0
+	github.com/aws/smithy-go v1.31.0
 	github.com/modelcontextprotocol/go-sdk v1.9.1
 )
 
